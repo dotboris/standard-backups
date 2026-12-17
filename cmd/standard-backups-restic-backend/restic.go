@@ -94,7 +94,8 @@ func resticVersion() (*version.Version, error) {
 
 func checkRepoExists(repo string, env map[string]string) (bool, error) {
 	cmd := resticCmd(repo, env, "cat", "config")
-	cmd.Stderr = nil
+	stderr := bytes.Buffer{}
+	cmd.Stderr = &stderr
 	cmd.Stdout = nil
 
 	err := cmd.Run()
@@ -108,9 +109,19 @@ func checkRepoExists(repo string, env map[string]string) (bool, error) {
 			exitError.ExitCode() == 10 /*repo does not exist*/ {
 			return false, nil
 		}
-		return false, fmt.Errorf("failed to check if repo %s exists: %w", repo, err)
+		return false, fmt.Errorf(
+			"failed to check if repo %s exists: %w\n%s",
+			repo,
+			err,
+			stderr.String(),
+		)
 	} else if err != nil {
-		return false, fmt.Errorf("failed to check if repo %s exists: %w", repo, err)
+		return false, fmt.Errorf(
+			"failed to check if repo %s exists: %w\n%s",
+			repo,
+			err,
+			stderr.String(),
+		)
 	}
 
 	return true, nil
