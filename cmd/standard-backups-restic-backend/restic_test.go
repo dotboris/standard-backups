@@ -74,6 +74,7 @@ func TestCheckRepoExists(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv("RESTIC", restic)
 			t.Run("exists", func(t *testing.T) {
+				t.Setenv("HOME", t.TempDir()) // restic expects a home dir
 				repo := t.TempDir()
 				cmd := exec.Command(restic, "init", "--repo", repo)
 				cmd.Env = append(cmd.Env, "RESTIC_PASSWORD=supersecret")
