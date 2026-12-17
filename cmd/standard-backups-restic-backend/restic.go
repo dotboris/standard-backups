@@ -100,9 +100,9 @@ func checkRepoExists(repo string, env map[string]string) (bool, error) {
 	err := cmd.Run()
 	var exitError *exec.ExitError
 	if errors.As(err, &exitError) {
-		v, err := resticVersion()
-		if err != nil {
-			return false, fmt.Errorf("failed to check if repo %s exists: %w", repo, err)
+		v, verErr := resticVersion()
+		if verErr != nil {
+			return false, fmt.Errorf("failed to check if repo %s exists: %w", repo, verErr)
 		}
 		if v.LessThan(version.Must(version.NewVersion("0.17.0"))) /*no dedicated exit code*/ ||
 			exitError.ExitCode() == 10 /*repo does not exist*/ {
