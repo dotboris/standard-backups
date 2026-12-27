@@ -197,3 +197,37 @@ func TestListBackupsNotImplemented(t *testing.T) {
 	assert.Equal(t, 1, exitError.ExitCode())
 	assert.Contains(t, stderr.String(), "Error: unhandled command list-backups\n")
 }
+
+func TestListBackupsEmptyJSON(t *testing.T) {
+	testCases := map[string][]proto.ListBackupsResponseItem{
+		"nil":   nil,
+		"empty": {},
+	}
+	for name, backups := range testCases {
+		t.Run(name, func(t *testing.T) {
+			tc := testutils.NewTestConfig(t)
+			tb := testbackend.New(t, testbackend.Impl{
+				ListBackups: testbackend.ListBackupsImpl{
+					BaseImpl: testbackend.BaseImpl{Enable: true},
+					Res:      &proto.ListBackupsResponse{Backups: backups},
+				},
+			})
+			tb.AddSelf(tc)
+			tc.WriteConfig(testListBackupsConfigMinimal)
+
+			for _, all := range []bool{false, true} {
+				args := []string{"list-backups", "my-dest", "--json"}
+				if all {
+					args = append(args, "--all")
+				}
+				cmd := testutils.StandardBackups(t, args...)
+				tc.Apply(cmd)
+				tb.Apply(cmd)
+				cmd.Stdout = nil
+				stdout, err := cmd.Output()
+				require.NoError(t, err)
+				assert.JSONEq(t, "[]", string(stdout), "all=%t", all)
+			}
+		})
+	}
+}
