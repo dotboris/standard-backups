@@ -54,14 +54,14 @@ var listBackupsCmd = &cobra.Command{
 			return err
 		}
 
-		if len(res.Backups) == 0 {
+		if len(res.Backups) == 0 && !listBackupsJson {
 			slog.Info("no backups found", slog.String("destination", destName))
 			return nil
 		}
 
 		filtered := []proto.ListBackupsResponseItem{}
 		if listBackupsAll {
-			filtered = res.Backups
+			filtered = append(filtered, res.Backups...)
 		} else {
 			for _, backup := range res.Backups {
 				if backup.Destination == ref.Name && backup.Variant == ref.Variant {
